@@ -34,7 +34,12 @@ for (const path of pages)
       assert.ok(
         html.includes(`hrefLang="${language}" href="${site}${target}"`),
       );
-    assert.match(html, /<meta name="description" content="[^"]{60,}"/);
+    assert.match(
+      html,
+      process.env.NEXT_PUBLIC_BUSINESS_CITY
+        ? /<meta name="description" content="[^"]{60,}"/
+        : /<meta name="description" content="[^"]{60,160}"/,
+    );
     assert.match(html, /<meta property="og:image"/);
     assert.match(
       html,
@@ -44,6 +49,9 @@ for (const path of pages)
     assert.ok(schemas(html).length);
     for (const schema of schemas(html))
       assert.equal(schema["@context"], "https://schema.org");
+    // schema.org does not define inLanguage on Service (validation error).
+    for (const item of schemas(html).flatMap((schema) => schema["@graph"]))
+      if (item["@type"] === "Service") assert.ok(!("inLanguage" in item));
   });
 test("sitemap includes only current language routes and English x-default", async () => {
   const xml = await readFile("out/sitemap.xml", "utf8");

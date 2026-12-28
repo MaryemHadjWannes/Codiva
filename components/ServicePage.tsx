@@ -26,7 +26,6 @@ export function ServicePage({ slug, lang }: { slug: ServiceSlug; lang: Lang }) {
           name: "Codiva",
           url: absolute("/"),
         },
-        inLanguage: lang,
         areaServed: ["FR", "EU"],
       },
       {
